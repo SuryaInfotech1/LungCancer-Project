@@ -1,0 +1,1145 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Result - Lung Cancer Detection</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Poppins:wght@300;400;500;600;700;800&display=swap');
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        :root {
+            --deep-blue: #0a1628;
+            --navy: #0f2744;
+            --primary-blue: #1a5276;
+            --medium-blue: #2471a3;
+            --light-blue: #5dade2;
+            --sky-blue: #85c1e9;
+            --pale-blue: #d4e6f1;
+            --ice-blue: #eaf2f8;
+            --white: #ffffff;
+            --gray-100: #f8f9fa;
+            --gray-200: #e9ecef;
+            --gray-300: #dee2e6;
+            --gray-500: #adb5bd;
+            --gray-600: #6c757d;
+            --gray-700: #495057;
+            --gray-800: #343a40;
+            --accent-green: #27ae60;
+            --accent-green-light: #2ecc71;
+            --accent-orange: #e67e22;
+            --accent-orange-light: #f39c12;
+            --accent-red: #e74c3c;
+            --accent-red-light: #ff6b6b;
+            --gradient-1: linear-gradient(135deg, #0a1628 0%, #1a5276 50%, #2471a3 100%);
+            --gradient-2: linear-gradient(135deg, #1a5276 0%, #2471a3 50%, #5dade2 100%);
+        }
+
+        html { scroll-behavior: smooth; }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: var(--gray-100);
+            color: var(--gray-800);
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        #particles-canvas {
+            position: fixed;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        /* ===== NAVBAR ===== */
+        .navbar {
+            position: fixed;
+            top: 0; left: 0; right: 0;
+            z-index: 1000;
+            background: rgba(10,22,40,0.97);
+            backdrop-filter: blur(20px);
+            border-bottom: 1px solid rgba(255,255,255,0.06);
+        }
+
+        .nav-container {
+            max-width: 1300px;
+            margin: 0 auto;
+            padding: 0 30px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            height: 68px;
+        }
+
+        .nav-left {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+        }
+
+        .nav-logo-icon {
+            width: 42px; height: 42px;
+            background: var(--gradient-2);
+            border-radius: 12px;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 22px;
+            box-shadow: 0 4px 15px rgba(36,113,163,0.4);
+        }
+
+        .nav-logo-text {
+            font-family: 'Poppins', sans-serif;
+            font-size: 17px; font-weight: 700;
+            color: var(--white);
+        }
+
+        .nav-logo-text span { color: var(--light-blue); }
+
+        .nav-right { display: flex; align-items: center; gap: 12px; }
+
+        .btn-nav {
+            display: flex; align-items: center; gap: 8px;
+            padding: 9px 20px;
+            border: 1.5px solid rgba(255,255,255,0.15);
+            border-radius: 10px;
+            background: transparent;
+            color: rgba(255,255,255,0.7);
+            font-family: 'Inter', sans-serif;
+            font-size: 13px; font-weight: 500;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-decoration: none;
+        }
+
+        .btn-nav svg { width: 16px; height: 16px; fill: currentColor; }
+
+        .btn-nav:hover {
+            border-color: var(--light-blue);
+            color: var(--light-blue);
+            background: rgba(93,173,226,0.08);
+            transform: translateY(-1px);
+        }
+
+        /* ===== HERO ===== */
+        .hero-banner {
+            background: var(--gradient-1);
+            padding: 130px 0 120px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .hero-bg-shapes { position: absolute; inset: 0; pointer-events: none; }
+
+        .hero-bg-circle {
+            position: absolute; border-radius: 50%;
+            opacity: 0.04; background: var(--white);
+        }
+
+        .hero-bg-circle-1 {
+            width: 500px; height: 500px;
+            top: -150px; right: -80px;
+            animation: floatSlow 20s ease-in-out infinite;
+        }
+
+        .hero-bg-circle-2 {
+            width: 300px; height: 300px;
+            bottom: -80px; left: -60px;
+            animation: floatSlow 25s ease-in-out infinite reverse;
+        }
+
+        .hero-grid {
+            position: absolute; inset: 0;
+            background-image: radial-gradient(rgba(255,255,255,0.025) 1px, transparent 1px);
+            background-size: 35px 35px;
+        }
+
+        .hero-glow {
+            position: absolute;
+            width: 450px; height: 450px;
+            border-radius: 50%;
+            background: radial-gradient(circle, rgba(36,113,163,0.2), transparent 70%);
+            top: -20px; right: 8%;
+            animation: pulseGlow 5s ease-in-out infinite;
+        }
+
+        @keyframes floatSlow {
+            0%,100% { transform: translate(0,0); }
+            33% { transform: translate(20px,-20px); }
+            66% { transform: translate(-15px,15px); }
+        }
+
+        @keyframes pulseGlow {
+            0%,100% { opacity: 0.5; transform: scale(1); }
+            50% { opacity: 0.8; transform: scale(1.08); }
+        }
+
+        .hero-container {
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 0 30px;
+            position: relative;
+            z-index: 2;
+            text-align: center;
+        }
+
+        .hero-icon {
+            width: 80px; height: 80px;
+            margin: 0 auto 24px;
+            background: rgba(255,255,255,0.08);
+            border: 2px solid rgba(255,255,255,0.1);
+            border-radius: 24px;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 42px;
+            animation: breathe 4s ease-in-out infinite;
+        }
+
+        @keyframes breathe {
+            0%,100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(93,173,226,0.2); }
+            50% { transform: scale(1.05); box-shadow: 0 0 30px 8px rgba(93,173,226,0.12); }
+        }
+
+        .hero-title {
+            font-family: 'Poppins', sans-serif;
+            font-size: 36px; font-weight: 800;
+            color: var(--white);
+            margin-bottom: 14px;
+        }
+
+        .hero-title .highlight {
+            background: linear-gradient(135deg, var(--light-blue), var(--sky-blue));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .hero-subtitle {
+            font-size: 16px;
+            color: rgba(255,255,255,0.55);
+            max-width: 500px;
+            margin: 0 auto;
+            line-height: 1.7;
+        }
+
+        /* ===== MAIN CONTENT ===== */
+        .main-content {
+            max-width: 900px;
+            margin: -60px auto 0;
+            padding: 0 30px 80px;
+            position: relative;
+            z-index: 3;
+        }
+
+        /* ===== RESULT CARD ===== */
+        .result-card {
+            background: var(--white);
+            border-radius: 28px;
+            border: 1px solid var(--gray-200);
+            overflow: hidden;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.06);
+            animation: fadeInUp 0.8s ease-out;
+        }
+
+        @keyframes fadeInUp {
+            from { opacity: 0; transform: translateY(30px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .result-top {
+            padding: 50px 40px;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .result-top::before {
+            content: '';
+            position: absolute; inset: 0;
+            opacity: 0.04;
+            background-image: radial-gradient(circle at 50% 50%, currentColor 1px, transparent 1px);
+            background-size: 30px 30px;
+        }
+
+        .result-top.risk-high {
+            background: linear-gradient(135deg, rgba(231,76,60,0.06), rgba(255,107,107,0.03));
+            border-bottom: 3px solid var(--accent-red);
+        }
+
+        .result-top.risk-moderate {
+            background: linear-gradient(135deg, rgba(230,126,34,0.06), rgba(243,156,18,0.03));
+            border-bottom: 3px solid var(--accent-orange);
+        }
+
+        .result-top.risk-low {
+            background: linear-gradient(135deg, rgba(39,174,96,0.06), rgba(46,204,113,0.03));
+            border-bottom: 3px solid var(--accent-green);
+        }
+
+        /* ===== CIRCULAR PROGRESS ===== */
+        .circle-progress-wrapper {
+            position: relative;
+            width: 220px; height: 220px;
+            margin: 0 auto 30px;
+        }
+
+        .circle-progress-svg {
+            width: 220px; height: 220px;
+            transform: rotate(-90deg);
+        }
+
+        .circle-bg {
+            fill: none;
+            stroke: var(--gray-200);
+            stroke-width: 12;
+        }
+
+        .circle-fill {
+            fill: none;
+            stroke-width: 12;
+            stroke-linecap: round;
+            stroke-dasharray: 565.48;
+            stroke-dashoffset: 565.48;
+            transition: stroke-dashoffset 2s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .circle-fill.high { stroke: var(--accent-red); }
+        .circle-fill.moderate { stroke: var(--accent-orange); }
+        .circle-fill.low { stroke: var(--accent-green); }
+
+        .circle-center {
+            position: absolute;
+            top: 50%; left: 50%;
+            transform: translate(-50%, -50%);
+            text-align: center;
+        }
+
+        .circle-value {
+            font-family: 'Poppins', sans-serif;
+            font-size: 52px;
+            font-weight: 800;
+            line-height: 1;
+            color: var(--deep-blue);
+        }
+
+        .circle-value .percent { font-size: 28px; font-weight: 600; }
+
+        .circle-label {
+            font-size: 13px;
+            color: var(--gray-500);
+            font-weight: 500;
+            margin-top: 4px;
+        }
+
+        .circle-glow {
+            position: absolute;
+            width: 200px; height: 200px;
+            border-radius: 50%;
+            top: 10px; left: 10px;
+            opacity: 0;
+            animation: circleGlowAnim 2s ease-out 0.5s forwards;
+        }
+
+        .circle-glow.high { box-shadow: 0 0 60px rgba(231,76,60,0.15); }
+        .circle-glow.moderate { box-shadow: 0 0 60px rgba(230,126,34,0.15); }
+        .circle-glow.low { box-shadow: 0 0 60px rgba(39,174,96,0.15); }
+
+        @keyframes circleGlowAnim {
+            to { opacity: 1; }
+        }
+
+        /* Status Badge */
+        .result-status-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            padding: 14px 32px;
+            border-radius: 50px;
+            font-size: 16px;
+            font-weight: 700;
+            margin-bottom: 16px;
+            animation: badgePop 0.5s ease-out 1.5s both;
+        }
+
+        @keyframes badgePop {
+            from { opacity: 0; transform: scale(0.8); }
+            to { opacity: 1; transform: scale(1); }
+        }
+
+        .result-status-badge.high {
+            background: rgba(231,76,60,0.1);
+            color: var(--accent-red);
+            border: 2px solid rgba(231,76,60,0.2);
+        }
+
+        .result-status-badge.moderate {
+            background: rgba(230,126,34,0.1);
+            color: var(--accent-orange);
+            border: 2px solid rgba(230,126,34,0.2);
+        }
+
+        .result-status-badge.low {
+            background: rgba(39,174,96,0.1);
+            color: var(--accent-green);
+            border: 2px solid rgba(39,174,96,0.2);
+        }
+
+        .result-status-badge svg {
+            width: 22px; height: 22px;
+            fill: currentColor;
+        }
+
+        .result-status-text {
+            font-family: 'Poppins', sans-serif;
+            font-size: 14px;
+            color: var(--gray-500);
+            margin-top: 4px;
+        }
+
+        /* ===== DETAILS SECTION ===== */
+        .result-details {
+            padding: 36px 40px;
+        }
+
+        .details-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 16px;
+            margin-bottom: 30px;
+        }
+
+        .detail-card {
+            padding: 22px 24px;
+            background: var(--gray-100);
+            border-radius: 16px;
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            transition: all 0.3s ease;
+            border: 1px solid transparent;
+        }
+
+        .detail-card:hover {
+            background: var(--ice-blue);
+            border-color: var(--pale-blue);
+            transform: translateY(-2px);
+        }
+
+        .detail-icon {
+            width: 46px; height: 46px;
+            border-radius: 14px;
+            display: flex; align-items: center; justify-content: center;
+            flex-shrink: 0;
+        }
+
+        .detail-icon svg { width: 22px; height: 22px; }
+
+        .detail-icon.blue { background: linear-gradient(135deg, rgba(36,113,163,0.1), rgba(93,173,226,0.1)); }
+        .detail-icon.blue svg { fill: var(--medium-blue); }
+
+        .detail-icon.green { background: linear-gradient(135deg, rgba(39,174,96,0.1), rgba(46,204,113,0.1)); }
+        .detail-icon.green svg { fill: var(--accent-green); }
+
+        .detail-icon.orange { background: linear-gradient(135deg, rgba(230,126,34,0.1), rgba(243,156,18,0.1)); }
+        .detail-icon.orange svg { fill: var(--accent-orange); }
+
+        .detail-icon.purple { background: linear-gradient(135deg, rgba(142,68,173,0.1), rgba(155,89,182,0.1)); }
+        .detail-icon.purple svg { fill: #8e44ad; }
+
+        .detail-info-label {
+            font-size: 12px;
+            color: var(--gray-500);
+            font-weight: 500;
+        }
+
+        .detail-info-value {
+            font-family: 'Poppins', sans-serif;
+            font-size: 18px;
+            font-weight: 700;
+            color: var(--deep-blue);
+            margin-top: 2px;
+        }
+
+        /* ===== RECOMMENDATION ===== */
+        .recommendation-card {
+            border-radius: 18px;
+            padding: 28px 32px;
+            margin-bottom: 30px;
+            display: flex;
+            align-items: flex-start;
+            gap: 18px;
+            animation: fadeInUp 0.8s ease-out 0.5s both;
+        }
+
+        .recommendation-card.high {
+            background: rgba(231,76,60,0.06);
+            border: 1px solid rgba(231,76,60,0.12);
+        }
+
+        .recommendation-card.moderate {
+            background: rgba(230,126,34,0.06);
+            border: 1px solid rgba(230,126,34,0.12);
+        }
+
+        .recommendation-card.low {
+            background: rgba(39,174,96,0.06);
+            border: 1px solid rgba(39,174,96,0.12);
+        }
+
+        .recommendation-icon {
+            width: 48px; height: 48px;
+            border-radius: 14px;
+            display: flex; align-items: center; justify-content: center;
+            flex-shrink: 0;
+        }
+
+        .recommendation-icon.high { background: rgba(231,76,60,0.12); }
+        .recommendation-icon.moderate { background: rgba(230,126,34,0.12); }
+        .recommendation-icon.low { background: rgba(39,174,96,0.12); }
+
+        .recommendation-icon svg { width: 24px; height: 24px; }
+
+        .recommendation-icon.high svg { fill: var(--accent-red); }
+        .recommendation-icon.moderate svg { fill: var(--accent-orange); }
+        .recommendation-icon.low svg { fill: var(--accent-green); }
+
+        .recommendation-text h4 {
+            font-family: 'Poppins', sans-serif;
+            font-size: 16px;
+            font-weight: 600;
+            margin-bottom: 6px;
+        }
+
+        .recommendation-card.high .recommendation-text h4 { color: var(--accent-red); }
+        .recommendation-card.moderate .recommendation-text h4 { color: var(--accent-orange); }
+        .recommendation-card.low .recommendation-text h4 { color: var(--accent-green); }
+
+        .recommendation-text p {
+            font-size: 14px;
+            color: var(--gray-600);
+            line-height: 1.7;
+        }
+
+        /* ===== ACTION BUTTONS ===== */
+        .action-buttons {
+            display: flex;
+            gap: 16px;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        .btn-action {
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            padding: 16px 36px;
+            border-radius: 14px;
+            font-family: 'Inter', sans-serif;
+            font-size: 15px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.4s cubic-bezier(0.4,0,0.2,1);
+            text-decoration: none;
+            border: none;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .btn-action::before {
+            content: '';
+            position: absolute;
+            top: 0; left: -100%;
+            width: 100%; height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.12), transparent);
+            transition: left 0.6s ease;
+        }
+
+        .btn-action:hover::before { left: 100%; }
+
+        .btn-action svg { width: 20px; height: 20px; fill: currentColor; }
+
+        .btn-primary-action {
+            background: var(--gradient-2);
+            color: var(--white);
+            box-shadow: 0 8px 30px rgba(36,113,163,0.3);
+        }
+
+        .btn-primary-action:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 14px 40px rgba(36,113,163,0.5);
+        }
+
+        .btn-secondary-action {
+            background: var(--white);
+            color: var(--primary-blue);
+            border: 2px solid var(--gray-200);
+        }
+
+        .btn-secondary-action:hover {
+            border-color: var(--light-blue);
+            background: var(--ice-blue);
+            transform: translateY(-3px);
+            box-shadow: 0 10px 30px rgba(0,0,0,0.06);
+        }
+
+        /* ===== RISK FACTORS SUMMARY ===== */
+        .factors-card {
+            background: var(--white);
+            border-radius: 24px;
+            border: 1px solid var(--gray-200);
+            margin-top: 24px;
+            overflow: hidden;
+            animation: fadeInUp 0.8s ease-out 0.3s both;
+        }
+
+        .factors-header {
+            padding: 24px 32px;
+            border-bottom: 1px solid var(--gray-200);
+            display: flex;
+            align-items: center;
+            gap: 14px;
+        }
+
+        .factors-header-icon {
+            width: 42px; height: 42px;
+            border-radius: 12px;
+            background: linear-gradient(135deg, rgba(36,113,163,0.1), rgba(93,173,226,0.1));
+            display: flex; align-items: center; justify-content: center;
+        }
+
+        .factors-header-icon svg { width: 20px; height: 20px; fill: var(--medium-blue); }
+
+        .factors-header h3 {
+            font-family: 'Poppins', sans-serif;
+            font-size: 17px;
+            font-weight: 600;
+            color: var(--deep-blue);
+        }
+
+        .factors-body {
+            padding: 24px 32px;
+        }
+
+        .factor-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 14px 18px;
+            border-radius: 12px;
+            margin-bottom: 8px;
+            transition: all 0.3s ease;
+        }
+
+        .factor-row:hover {
+            background: var(--gray-100);
+        }
+
+        .factor-row:last-child { margin-bottom: 0; }
+
+        .factor-question {
+            font-size: 14px;
+            color: var(--gray-700);
+            font-weight: 500;
+            flex: 1;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .factor-num {
+            width: 28px; height: 28px;
+            border-radius: 8px;
+            background: var(--ice-blue);
+            display: flex; align-items: center; justify-content: center;
+            font-size: 12px;
+            font-weight: 700;
+            color: var(--medium-blue);
+            flex-shrink: 0;
+        }
+
+        .factor-answer {
+            padding: 6px 16px;
+            border-radius: 8px;
+            font-size: 13px;
+            font-weight: 600;
+            flex-shrink: 0;
+        }
+
+        .factor-answer.yes {
+            background: rgba(231,76,60,0.08);
+            color: var(--accent-red);
+        }
+
+        .factor-answer.no {
+            background: rgba(39,174,96,0.08);
+            color: var(--accent-green);
+        }
+
+        /* ===== FOOTER ===== */
+        .footer {
+            background: var(--deep-blue);
+            padding: 40px 0;
+            position: relative;
+            z-index: 2;
+        }
+
+        .footer-container {
+            max-width: 900px;
+            margin: 0 auto;
+            padding: 0 30px;
+            text-align: center;
+        }
+
+        .footer-brand {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+            margin-bottom: 16px;
+        }
+
+        .footer-brand-icon {
+            width: 36px; height: 36px;
+            background: var(--gradient-2);
+            border-radius: 10px;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 18px;
+        }
+
+        .footer-brand-text {
+            font-family: 'Poppins', sans-serif;
+            font-size: 14px; font-weight: 600;
+            color: var(--white);
+        }
+
+        .footer-brand-text span { color: var(--light-blue); }
+
+        .footer-disclaimer {
+            font-size: 12px;
+            color: rgba(255,255,255,0.35);
+            line-height: 1.7;
+            max-width: 600px;
+            margin: 0 auto 16px;
+        }
+
+        .footer-copy {
+            font-size: 11px;
+            color: rgba(255,255,255,0.2);
+        }
+
+        /* ===== RESPONSIVE ===== */
+        @media (max-width: 768px) {
+            .hero-banner { padding: 110px 0 90px; }
+            .hero-title { font-size: 28px; }
+            .hero-icon { width: 64px; height: 64px; font-size: 34px; }
+            .details-grid { grid-template-columns: 1fr; }
+            .result-top { padding: 40px 24px; }
+            .result-details { padding: 28px 24px; }
+            .factors-body { padding: 20px 20px; }
+            .factors-header { padding: 20px; }
+            .circle-progress-wrapper { width: 180px; height: 180px; }
+            .circle-progress-svg { width: 180px; height: 180px; }
+            .circle-value { font-size: 42px; }
+            .action-buttons { flex-direction: column; }
+            .btn-action { justify-content: center; }
+            .nav-right { gap: 8px; }
+            .btn-nav { padding: 8px 14px; font-size: 12px; }
+        }
+    </style>
+</head>
+<body>
+
+    <canvas id="particles-canvas"></canvas>
+
+    <!-- NAVBAR -->
+    <nav class="navbar">
+        <div class="nav-container">
+            <div class="nav-left">
+                <div class="nav-logo-icon">🫁</div>
+                <span class="nav-logo-text">Lung Cancer <span>Detection</span></span>
+            </div>
+            <div class="nav-right">
+                <a href="test.html" class="btn-nav">
+                    <svg viewBox="0 0 24 24"><path d="M17.65 6.35C16.2 4.9 14.21 4 12 4c-4.42 0-7.99 3.58-7.99 8s3.57 8 7.99 8c3.73 0 6.84-2.55 7.73-6h-2.08c-.82 2.33-3.04 4-5.65 4-3.31 0-6-2.69-6-6s2.69-6 6-6c1.66 0 3.14.69 4.22 1.78L13 11h7V4l-2.35 2.35z"/></svg>
+                    Retake
+                </a>
+                <a href="dashboard.html" class="btn-nav">
+                    <svg viewBox="0 0 24 24"><path d="M3 13h8V3H3v10zm0 8h8v-6H3v6zm10 0h8V11h-8v10zm0-18v6h8V3h-8z"/></svg>
+                    Dashboard
+                </a>
+            </div>
+        </div>
+    </nav>
+
+    <!-- HERO -->
+    <section class="hero-banner">
+        <div class="hero-bg-shapes">
+            <div class="hero-bg-circle hero-bg-circle-1"></div>
+            <div class="hero-bg-circle hero-bg-circle-2"></div>
+            <div class="hero-grid"></div>
+            <div class="hero-glow"></div>
+        </div>
+        <div class="hero-container">
+            <div class="hero-icon">🫁</div>
+            <h1 class="hero-title">Your <span class="highlight">Test Result</span></h1>
+            <p class="hero-subtitle">Based on the information you provided, here is your estimated risk level.</p>
+        </div>
+    </section>
+
+    <!-- MAIN -->
+    <main class="main-content">
+
+        <!-- RESULT CARD -->
+        <div class="result-card">
+            <div class="result-top" id="resultTop">
+
+                <!-- Circle Progress -->
+                <div class="circle-progress-wrapper">
+                    <div class="circle-glow" id="circleGlow"></div>
+                    <svg class="circle-progress-svg" viewBox="0 0 200 200">
+                        <circle class="circle-bg" cx="100" cy="100" r="90"></circle>
+                        <circle class="circle-fill" id="circleFill" cx="100" cy="100" r="90"></circle>
+                    </svg>
+                    <div class="circle-center">
+                        <div class="circle-value"><span id="scoreDisplay">0</span><span class="percent">%</span></div>
+                        <div class="circle-label">Risk Score</div>
+                    </div>
+                </div>
+
+                <!-- Status Badge -->
+                <div class="result-status-badge" id="statusBadge">
+                    <svg viewBox="0 0 24 24" id="statusIcon"></svg>
+                    <span id="statusText">Calculating...</span>
+                </div>
+
+                <p class="result-status-text" id="resultSubtext">Analyzing your responses...</p>
+            </div>
+
+            <!-- Details -->
+            <div class="result-details">
+                <div class="details-grid">
+                    <div class="detail-card">
+                        <div class="detail-icon blue">
+                            <svg viewBox="0 0 24 24"><path d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zM9 17H7v-7h2v7zm4 0h-2V7h2v10zm4 0h-2v-4h2v4z"/></svg>
+                        </div>
+                        <div>
+                            <div class="detail-info-label">Risk Score</div>
+                            <div class="detail-info-value" id="detailScore">0%</div>
+                        </div>
+                    </div>
+                    <div class="detail-card">
+                        <div class="detail-icon green">
+                            <svg viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 15l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z"/></svg>
+                        </div>
+                        <div>
+                            <div class="detail-info-label">Confidence Score</div>
+                            <div class="detail-info-value" id="detailConfidence">0%</div>
+                        </div>
+                    </div>
+                    <div class="detail-card">
+                        <div class="detail-icon orange">
+                            <svg viewBox="0 0 24 24"><path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/></svg>
+                        </div>
+                        <div>
+                            <div class="detail-info-label">Age</div>
+                            <div class="detail-info-value" id="detailAge">-</div>
+                        </div>
+                    </div>
+                    <div class="detail-card">
+                        <div class="detail-icon purple">
+                            <svg viewBox="0 0 24 24"><path d="M11.99 2C6.47 2 2 6.48 2 12s4.47 10 9.99 10C17.52 22 22 17.52 22 12S17.52 2 11.99 2zM12 20c-4.42 0-8-3.58-8-8s3.58-8 8-8 8 3.58 8 8-3.58 8-8 8zm.5-13H11v6l5.25 3.15.75-1.23-4.5-2.67z"/></svg>
+                        </div>
+                        <div>
+                            <div class="detail-info-label">Test Date</div>
+                            <div class="detail-info-value" id="detailDate">-</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Recommendation -->
+                <div class="recommendation-card" id="recommendationCard">
+                    <div class="recommendation-icon" id="recommendationIcon">
+                        <svg viewBox="0 0 24 24" id="recIconSvg"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-6h2v6zm0-8h-2V7h2v2z"/></svg>
+                    </div>
+                    <div class="recommendation-text">
+                        <h4 id="recTitle">Recommendation</h4>
+                        <p id="recText">Loading recommendation...</p>
+                    </div>
+                </div>
+
+                <!-- Buttons -->
+                <div class="action-buttons">
+                    <a href="test.html" class="btn-action btn-primary-action">
+                        <svg viewBox="0 0 24 24"><path d="M17.65 6.35C16.2 4.9 14.21 4 12 4c-4.42 0-7.99 3.58-7.99 8s3.57 8 7.99 8c3.73 0 6.84-2.55 7.73-6h-2.08c-.82 2.33-3.04 4-5.65 4-3.31 0-6-2.69-6-6s2.69-6 6-6c1.66 0 3.14.69 4.22 1.78L13 11h7V4l-2.35 2.35z"/></svg>
+                         Test Again
+                    </a>
+                    <a href="dashboard.html" class="btn-action btn-secondary-action">
+                        <svg viewBox="0 0 24 24"><path d="M3 13h8V3H3v10zm0 8h8v-6H3v6zm10 0h8V11h-8v10zm0-18v6h8V3h-8z"/></svg>
+                        Back to Dashboard
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <!-- FACTORS SUMMARY -->
+        <div class="factors-card" id="factorsCard">
+            <div class="factors-header">
+                <div class="factors-header-icon">
+                    <svg viewBox="0 0 24 24"><path d="M14 2H6c-1.1 0-1.99.9-1.99 2L4 20c0 1.1.89 2 1.99 2H18c1.1 0 2-.9 2-2V8l-6-6zm2 16H8v-2h8v2zm0-4H8v-2h8v2zm-3-5V3.5L18.5 9H13z"/></svg>
+                </div>
+                <h3>Response Summary</h3>
+            </div>
+            <div class="factors-body" id="factorsBody">
+                <!-- Filled by JS -->
+            </div>
+        </div>
+    </main>
+
+    <!-- FOOTER -->
+    <footer class="footer">
+        <div class="footer-container">
+            <div class="footer-brand">
+                <div class="footer-brand-icon">🫁</div>
+                <span class="footer-brand-text">Lung Cancer <span>Detection</span></span>
+            </div>
+            </div>
+    </footer>
+
+    <script>
+        // ===== LOGIN CHECK =====
+        let currentUser = localStorage.getItem("loggedInUser");
+        if (!currentUser) {
+            window.location.href = "login.html";
+        }
+
+        // ===== RETRIEVE DATA =====
+        let riskScore = parseInt(localStorage.getItem("riskScore")) || 0;
+        let riskResult = localStorage.getItem("riskResult") || "No Data";
+        let testAge = localStorage.getItem("testAge") || "-";
+        let testGender = localStorage.getItem("testGender") || "-";
+        let testDate = localStorage.getItem("testDate") || "";
+        let testAnswers = {};
+        try {
+            testAnswers = JSON.parse(localStorage.getItem("testAnswers")) || {};
+        } catch(e) { testAnswers = {}; }
+
+        const questions = [
+            "Do you smoke regularly?",
+            "Do you consume alcohol frequently?",
+            "Are you frequently exposed to second-hand smoke?",
+            "Do you have persistent coughing?",
+            "Do you experience chest pain frequently?",
+            "Do you experience shortness of breath?",
+            "Do you experience wheezing while breathing?",
+            "Do you have difficulty swallowing food?",
+            "Do you feel constant fatigue or weakness?",
+            "Do you have a history of chronic lung disease?",
+            "Have you noticed yellow staining on fingers due to smoking?",
+            "Do you experience anxiety related to breathing problems?",
+            "Do you often feel pressure from peers or environment to smoke?"
+        ];
+
+        // ===== DETERMINE LEVEL =====
+        let level = 'low';
+        if (riskScore > 60) level = 'high';
+        else if (riskScore >= 30) level = 'moderate';
+
+        // ===== POPULATE UI =====
+        function populateResult() {
+            // Result top background
+            const resultTop = document.getElementById('resultTop');
+            resultTop.classList.add('risk-' + level);
+
+            // Circle
+            const circleFill = document.getElementById('circleFill');
+            circleFill.classList.add(level);
+
+            const circleGlow = document.getElementById('circleGlow');
+            circleGlow.classList.add(level);
+
+            // Circumference = 2 * PI * 90 ≈ 565.48
+            const circumference = 2 * Math.PI * 90;
+            const offset = circumference - (riskScore / 100) * circumference;
+
+            setTimeout(() => {
+                circleFill.style.strokeDashoffset = offset;
+            }, 300);
+
+            // Animate number
+            animateNumber('scoreDisplay', 0, riskScore, 2000);
+
+            // Status badge
+            const statusBadge = document.getElementById('statusBadge');
+            statusBadge.classList.add(level);
+
+            const statusIcon = document.getElementById('statusIcon');
+            if (level === 'high') {
+                statusIcon.innerHTML = '<path d="M1 21h22L12 2 1 21zm12-3h-2v-2h2v2zm0-4h-2v-4h2v4z"/>';
+            } else if (level === 'moderate') {
+                statusIcon.innerHTML = '<path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-6h2v6zm0-8h-2V7h2v2z"/>';
+            } else {
+                statusIcon.innerHTML = '<path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 15l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z"/>';
+            }
+
+            document.getElementById('statusText').textContent = riskResult;
+
+            // Subtext
+            const subtexts = {
+                high: 'Your responses indicate elevated risk factors',
+                moderate: 'Some risk factors were identified in your responses',
+                low: 'Your responses indicate minimal risk factors'
+            };
+            document.getElementById('resultSubtext').textContent = subtexts[level];
+
+            // Details
+            document.getElementById('detailScore').textContent = riskScore + '%';
+            document.getElementById('detailConfidence').textContent = riskScore + '%';
+            document.getElementById('detailAge').textContent = testAge + ' years';
+
+            if (testDate) {
+                const d = new Date(testDate);
+                const months = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+                document.getElementById('detailDate').textContent =
+                    months[d.getMonth()] + ' ' + d.getDate() + ', ' + d.getFullYear();
+            }
+
+            // Recommendation
+            const recCard = document.getElementById('recommendationCard');
+            const recIcon = document.getElementById('recommendationIcon');
+            const recTitle = document.getElementById('recTitle');
+            const recText = document.getElementById('recText');
+
+            recCard.classList.add(level);
+            recIcon.classList.add(level);
+
+            if (level === 'high') {
+                recTitle.textContent = 'Immediate Medical Consultation Recommended';
+                recText.textContent = 'We recommend consulting a medical professional for further screening. Your responses indicate several risk factors that warrant professional evaluation. Early detection is crucial for effective treatment.';
+            } else if (level === 'moderate') {
+                recTitle.textContent = 'Monitor Your Health Closely';
+                recText.textContent = 'You may consider monitoring symptoms and maintaining a healthy lifestyle. Regular health checkups are recommended. Consider reducing exposure to risk factors identified in your assessment.';
+            } else {
+                recTitle.textContent = 'Continue Healthy Habits';
+                recText.textContent = 'Your responses indicate a low risk level. Continue maintaining healthy habits, avoid smoking and exposure to harmful substances, and schedule regular health checkups for ongoing wellness.';
+            }
+
+            // Factors summary
+            const factorsBody = document.getElementById('factorsBody');
+            let factorsHTML = '';
+
+            questions.forEach((q, i) => {
+                const qId = 'q' + (i + 1);
+                const answer = testAnswers[qId] || 'N/A';
+                const isYes = answer === 'yes';
+
+                factorsHTML += `
+                <div class="factor-row">
+                    <div class="factor-question">
+                        <span class="factor-num">${i + 1}</span>
+                        ${q}
+                    </div>
+                    <span class="factor-answer ${isYes ? 'yes' : 'no'}">${answer === 'yes' ? 'Yes' : answer === 'no' ? 'No' : 'N/A'}</span>
+                </div>`;
+            });
+
+            factorsBody.innerHTML = factorsHTML;
+        }
+
+        // ===== ANIMATE NUMBER =====
+        function animateNumber(elementId, start, end, duration) {
+            const el = document.getElementById(elementId);
+            const startTime = performance.now();
+
+            function update(currentTime) {
+                const elapsed = currentTime - startTime;
+                const progress = Math.min(elapsed / duration, 1);
+
+                // Ease out cubic
+                const eased = 1 - Math.pow(1 - progress, 3);
+                const current = Math.round(start + (end - start) * eased);
+
+                el.textContent = current;
+
+                if (progress < 1) {
+                    requestAnimationFrame(update);
+                }
+            }
+
+            requestAnimationFrame(update);
+        }
+
+        // ===== INIT =====
+        populateResult();
+
+        // ===== PARTICLES =====
+        const canvas = document.getElementById('particles-canvas');
+        const ctx = canvas.getContext('2d');
+        let particles = [];
+
+        function resizeCanvas() {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+        }
+        resizeCanvas();
+        window.addEventListener('resize', resizeCanvas);
+
+        class Particle {
+            constructor() { this.reset(); }
+            reset() {
+                this.x = Math.random() * canvas.width;
+                this.y = Math.random() * canvas.height;
+                this.size = Math.random() * 1.5 + 0.3;
+                this.speedX = (Math.random() - 0.5) * 0.2;
+                this.speedY = (Math.random() - 0.5) * 0.2;
+                this.opacity = Math.random() * 0.15 + 0.03;
+                this.fadeDir = Math.random() > 0.5 ? 1 : -1;
+            }
+            update() {
+                this.x += this.speedX;
+                this.y += this.speedY;
+                this.opacity += this.fadeDir * 0.001;
+                if (this.opacity >= 0.18) this.fadeDir = -1;
+                if (this.opacity <= 0.03) this.fadeDir = 1;
+                if (this.x < 0 || this.x > canvas.width || this.y < 0 || this.y > canvas.height) this.reset();
+            }
+            draw() {
+                ctx.beginPath();
+                ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
+                ctx.fillStyle = `rgba(93,173,226,${this.opacity})`;
+                ctx.fill();
+            }
+        }
+
+        function initParticles() {
+            particles = [];
+            const count = Math.min(30, Math.floor(window.innerWidth / 30));
+            for (let i = 0; i < count; i++) particles.push(new Particle());
+        }
+
+        function animateParticles() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            particles.forEach((p, i) => {
+                p.update();
+                p.draw();
+                for (let j = i + 1; j < particles.length; j++) {
+                    const dx = p.x - particles[j].x;
+                    const dy = p.y - particles[j].y;
+                    const dist = Math.sqrt(dx * dx + dy * dy);
+                    if (dist < 120) {
+                        ctx.beginPath();
+                        ctx.moveTo(p.x, p.y);
+                        ctx.lineTo(particles[j].x, particles[j].y);
+                        ctx.strokeStyle = `rgba(93,173,226,${0.02 * (1 - dist / 120)})`;
+                        ctx.lineWidth = 0.5;
+                        ctx.stroke();
+                    }
+                }
+            });
+            requestAnimationFrame(animateParticles);
+        }
+
+        initParticles();
+        animateParticles();
+    </script>
+</body>
+</html>

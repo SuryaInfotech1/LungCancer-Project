@@ -1,0 +1,1967 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Lung Cancer Detection</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=Poppins:wght@300;400;500;600;700;800&display=swap');
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --deep-blue: #0a1628;
+            --navy: #0f2744;
+            --primary-blue: #1a5276;
+            --medium-blue: #2471a3;
+            --light-blue: #5dade2;
+            --sky-blue: #85c1e9;
+            --pale-blue: #d4e6f1;
+            --ice-blue: #eaf2f8;
+            --white: #ffffff;
+            --gray-100: #f8f9fa;
+            --gray-200: #e9ecef;
+            --gray-300: #dee2e6;
+            --gray-400: #ced4da;
+            --gray-500: #adb5bd;
+            --gray-600: #6c757d;
+            --gray-700: #495057;
+            --gray-800: #343a40;
+            --accent-green: #27ae60;
+            --gradient-1: linear-gradient(135deg, #0a1628 0%, #1a5276 50%, #2471a3 100%);
+            --gradient-2: linear-gradient(135deg, #1a5276 0%, #2471a3 50%, #5dade2 100%);
+            --gradient-3: linear-gradient(135deg, #0f2744 0%, #1a5276 100%);
+            --shadow-lg: 0 20px 60px rgba(0, 0, 0, 0.15);
+            --shadow-xl: 0 30px 80px rgba(0, 0, 0, 0.2);
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            color: var(--gray-800);
+            background: var(--white);
+            overflow-x: hidden;
+            line-height: 1.6;
+        }
+
+        #particles-canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        /* ===== NAVBAR ===== */
+        .navbar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            z-index: 1000;
+            padding: 15px 0;
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .navbar.scrolled {
+            background: rgba(10, 22, 40, 0.95);
+            backdrop-filter: blur(20px);
+            padding: 10px 0;
+            box-shadow: 0 4px 30px rgba(0, 0, 0, 0.3);
+        }
+
+        .nav-container {
+            max-width: 1300px;
+            margin: 0 auto;
+            padding: 0 30px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .nav-logo {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            text-decoration: none;
+            color: var(--white);
+        }
+
+        .nav-logo-icon {
+            width: 42px;
+            height: 42px;
+            background: var(--gradient-2);
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 4px 15px rgba(36, 113, 163, 0.4);
+            font-size: 22px;
+        }
+
+        .nav-logo-text {
+            font-family: 'Poppins', sans-serif;
+            font-size: 18px;
+            font-weight: 700;
+            letter-spacing: -0.3px;
+        }
+
+        .nav-logo-text span {
+            color: var(--light-blue);
+        }
+
+        .nav-menu {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            list-style: none;
+        }
+
+        .nav-menu a {
+            text-decoration: none;
+            color: rgba(255, 255, 255, 0.8);
+            font-size: 14px;
+            font-weight: 500;
+            padding: 8px 18px;
+            border-radius: 8px;
+            transition: all 0.3s ease;
+        }
+
+        .nav-menu a:hover {
+            color: var(--white);
+            background: rgba(255, 255, 255, 0.1);
+        }
+
+        .nav-actions {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .btn-nav-login {
+            text-decoration: none;
+            color: var(--white);
+            font-size: 14px;
+            font-weight: 500;
+            padding: 10px 24px;
+            border-radius: 10px;
+            border: 1.5px solid rgba(255, 255, 255, 0.3);
+            transition: all 0.3s ease;
+            background: transparent;
+        }
+
+        .btn-nav-login:hover {
+            border-color: var(--light-blue);
+            background: rgba(93, 173, 226, 0.1);
+            color: var(--light-blue);
+            transform: translateY(-1px);
+        }
+
+        .btn-nav-register {
+            text-decoration: none;
+            color: var(--white);
+            font-size: 14px;
+            font-weight: 600;
+            padding: 10px 24px;
+            border-radius: 10px;
+            background: var(--gradient-2);
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(36, 113, 163, 0.3);
+        }
+
+        .btn-nav-register:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(36, 113, 163, 0.5);
+        }
+
+        .mobile-toggle {
+            display: none;
+            flex-direction: column;
+            gap: 5px;
+            cursor: pointer;
+            padding: 5px;
+            background: none;
+            border: none;
+        }
+
+        .mobile-toggle span {
+            width: 25px;
+            height: 2px;
+            background: var(--white);
+            border-radius: 2px;
+            transition: all 0.3s ease;
+        }
+
+        /* ===== HERO ===== */
+        .hero {
+            min-height: 100vh;
+            background: var(--gradient-1);
+            display: flex;
+            align-items: center;
+            position: relative;
+            overflow: hidden;
+            padding-top: 80px;
+        }
+
+        .hero-bg-shapes {
+            position: absolute;
+            inset: 0;
+            overflow: hidden;
+            pointer-events: none;
+        }
+
+        .hero-circle {
+            position: absolute;
+            border-radius: 50%;
+            opacity: 0.05;
+            background: var(--white);
+        }
+
+        .hero-circle-1 {
+            width: 600px;
+            height: 600px;
+            top: -200px;
+            right: -100px;
+            animation: floatSlow 20s ease-in-out infinite;
+        }
+
+        .hero-circle-2 {
+            width: 400px;
+            height: 400px;
+            bottom: -100px;
+            left: -100px;
+            animation: floatSlow 25s ease-in-out infinite reverse;
+        }
+
+        .hero-circle-3 {
+            width: 300px;
+            height: 300px;
+            top: 50%;
+            left: 50%;
+            animation: floatSlow 15s ease-in-out infinite;
+        }
+
+        .hero-grid-pattern {
+            position: absolute;
+            inset: 0;
+            background-image: radial-gradient(rgba(255, 255, 255, 0.03) 1px, transparent 1px);
+            background-size: 40px 40px;
+        }
+
+        .hero-glow {
+            position: absolute;
+            width: 500px;
+            height: 500px;
+            border-radius: 50%;
+            background: radial-gradient(circle, rgba(36, 113, 163, 0.3), transparent 70%);
+            top: 20%;
+            right: 15%;
+            animation: pulseGlow 4s ease-in-out infinite;
+        }
+
+        @keyframes floatSlow {
+            0%, 100% { transform: translate(0, 0); }
+            33% { transform: translate(30px, -30px); }
+            66% { transform: translate(-20px, 20px); }
+        }
+
+        @keyframes pulseGlow {
+            0%, 100% { opacity: 0.5; transform: scale(1); }
+            50% { opacity: 0.8; transform: scale(1.1); }
+        }
+
+        .hero-container {
+            max-width: 1300px;
+            margin: 0 auto;
+            padding: 0 30px;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 60px;
+            align-items: center;
+            position: relative;
+            z-index: 2;
+            width: 100%;
+        }
+
+        .hero-content {
+            animation: fadeInUp 1s ease-out;
+        }
+
+        .hero-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            border-radius: 50px;
+            padding: 8px 20px;
+            font-size: 13px;
+            color: var(--sky-blue);
+            font-weight: 500;
+            margin-bottom: 30px;
+            backdrop-filter: blur(10px);
+        }
+
+        .hero-badge-dot {
+            width: 8px;
+            height: 8px;
+            background: var(--accent-green);
+            border-radius: 50%;
+            animation: blink 2s infinite;
+        }
+
+        @keyframes blink {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.3; }
+        }
+
+        .hero-title {
+            font-family: 'Poppins', sans-serif;
+            font-size: 52px;
+            font-weight: 800;
+            color: var(--white);
+            line-height: 1.15;
+            margin-bottom: 24px;
+            letter-spacing: -1px;
+        }
+
+        .hero-title .highlight {
+            background: linear-gradient(135deg, var(--light-blue), var(--sky-blue));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .hero-subtitle {
+            font-size: 18px;
+            color: rgba(255, 255, 255, 0.7);
+            line-height: 1.7;
+            margin-bottom: 40px;
+            max-width: 520px;
+            font-weight: 400;
+        }
+
+        .hero-buttons {
+            display: flex;
+            gap: 16px;
+            flex-wrap: wrap;
+        }
+
+        .btn-primary {
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            padding: 16px 36px;
+            background: linear-gradient(135deg, var(--medium-blue), var(--light-blue));
+            color: var(--white);
+            text-decoration: none;
+            border-radius: 14px;
+            font-size: 16px;
+            font-weight: 600;
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            box-shadow: 0 8px 30px rgba(36, 113, 163, 0.4);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .btn-primary::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.15), transparent);
+            transition: left 0.6s ease;
+        }
+
+        .btn-primary:hover::before {
+            left: 100%;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 12px 40px rgba(36, 113, 163, 0.6);
+        }
+
+        .btn-primary svg {
+            width: 20px;
+            height: 20px;
+            fill: currentColor;
+        }
+
+        .btn-secondary {
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            padding: 16px 36px;
+            background: rgba(255, 255, 255, 0.08);
+            border: 1.5px solid rgba(255, 255, 255, 0.2);
+            color: var(--white);
+            text-decoration: none;
+            border-radius: 14px;
+            font-size: 16px;
+            font-weight: 600;
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            backdrop-filter: blur(10px);
+        }
+
+        .btn-secondary:hover {
+            background: rgba(255, 255, 255, 0.15);
+            border-color: rgba(255, 255, 255, 0.4);
+            transform: translateY(-3px);
+        }
+
+        .btn-secondary svg {
+            width: 20px;
+            height: 20px;
+            fill: currentColor;
+        }
+
+        .hero-stats {
+            display: flex;
+            gap: 40px;
+            margin-top: 50px;
+            padding-top: 30px;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .hero-stat h3 {
+            font-family: 'Poppins', sans-serif;
+            font-size: 28px;
+            font-weight: 700;
+            color: var(--light-blue);
+        }
+
+        .hero-stat p {
+            font-size: 13px;
+            color: rgba(255, 255, 255, 0.5);
+            font-weight: 500;
+            margin-top: 4px;
+        }
+
+        .hero-visual {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            animation: fadeInRight 1s ease-out 0.3s both;
+        }
+
+        .hero-lung-wrapper {
+            position: relative;
+            width: 420px;
+            height: 420px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .lung-outer-ring {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            border-radius: 50%;
+            border: 1.5px dashed rgba(93, 173, 226, 0.15);
+            animation: rotateOrbit 40s linear infinite;
+        }
+
+        .lung-outer-ring-2 {
+            position: absolute;
+            width: 120%;
+            height: 120%;
+            top: -10%;
+            left: -10%;
+            border-radius: 50%;
+            border: 1px dashed rgba(93, 173, 226, 0.08);
+            animation: rotateOrbit 55s linear infinite reverse;
+        }
+
+        @keyframes rotateOrbit {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+
+        .lung-glow-circle {
+            width: 360px;
+            height: 360px;
+            border-radius: 50%;
+            background: radial-gradient(circle at 40% 35%, rgba(93, 173, 226, 0.18), rgba(26, 82, 118, 0.08) 60%, transparent 80%);
+            border: 2px solid rgba(255, 255, 255, 0.06);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            backdrop-filter: blur(4px);
+            animation: breathe 4s ease-in-out infinite;
+        }
+
+        @keyframes breathe {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.04); }
+        }
+
+        .lung-emoji {
+            font-size: 160px;
+            line-height: 1;
+            filter: drop-shadow(0 0 40px rgba(93, 173, 226, 0.4)) drop-shadow(0 0 80px rgba(93, 173, 226, 0.15));
+            animation: lungPulse 3s ease-in-out infinite;
+            user-select: none;
+        }
+
+        @keyframes lungPulse {
+            0%, 100% { transform: scale(1); filter: drop-shadow(0 0 40px rgba(93, 173, 226, 0.4)) drop-shadow(0 0 80px rgba(93, 173, 226, 0.15)); }
+            50% { transform: scale(1.06); filter: drop-shadow(0 0 60px rgba(93, 173, 226, 0.6)) drop-shadow(0 0 100px rgba(93, 173, 226, 0.25)); }
+        }
+
+        .floating-badge {
+            position: absolute;
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            border-radius: 16px;
+            padding: 14px 20px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            backdrop-filter: blur(15px);
+            animation: floatBadge 6s ease-in-out infinite;
+            white-space: nowrap;
+        }
+
+        .floating-badge svg {
+            width: 22px;
+            height: 22px;
+            fill: var(--light-blue);
+        }
+
+        .floating-badge-text {
+            font-size: 13px;
+            color: var(--white);
+            font-weight: 500;
+        }
+
+        .floating-badge-1 {
+            top: 10px;
+            right: -10px;
+            animation-delay: 0s;
+        }
+
+        .floating-badge-2 {
+            bottom: 30px;
+            left: -30px;
+            animation-delay: 2s;
+        }
+
+        .floating-badge-3 {
+            top: 55%;
+            right: -50px;
+            animation-delay: 4s;
+        }
+
+        @keyframes floatBadge {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-12px); }
+        }
+
+        @keyframes fadeInUp {
+            from { opacity: 0; transform: translateY(40px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @keyframes fadeInRight {
+            from { opacity: 0; transform: translateX(40px); }
+            to { opacity: 1; transform: translateX(0); }
+        }
+
+        /* ===== ABOUT ===== */
+        .about-section {
+            padding: 120px 0;
+            background: var(--white);
+            position: relative;
+            z-index: 1;
+        }
+
+        .section-container {
+            max-width: 1300px;
+            margin: 0 auto;
+            padding: 0 30px;
+        }
+
+        .section-header {
+            text-align: center;
+            margin-bottom: 70px;
+        }
+
+        .section-tag {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--medium-blue);
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            margin-bottom: 16px;
+        }
+
+        .section-tag-line {
+            width: 30px;
+            height: 2px;
+            background: var(--medium-blue);
+            border-radius: 2px;
+        }
+
+        .section-title {
+            font-family: 'Poppins', sans-serif;
+            font-size: 42px;
+            font-weight: 700;
+            color: var(--deep-blue);
+            margin-bottom: 20px;
+            letter-spacing: -0.5px;
+        }
+
+        .section-subtitle {
+            font-size: 17px;
+            color: var(--gray-600);
+            max-width: 650px;
+            margin: 0 auto;
+            line-height: 1.7;
+        }
+
+        .about-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 80px;
+            align-items: center;
+        }
+
+        .about-image {
+            position: relative;
+        }
+
+        .about-img-box {
+            width: 100%;
+            aspect-ratio: 4/3;
+            border-radius: 24px;
+            background: var(--gradient-3);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .about-img-box::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background-image: radial-gradient(rgba(255,255,255,0.05) 1px, transparent 1px);
+            background-size: 25px 25px;
+        }
+
+        .about-lung-emoji {
+            font-size: 120px;
+            z-index: 1;
+            filter: drop-shadow(0 0 40px rgba(93, 173, 226, 0.4));
+            animation: breathe 4s ease-in-out infinite;
+        }
+
+        .about-accent-box {
+            position: absolute;
+            bottom: -20px;
+            right: -20px;
+            background: var(--white);
+            border-radius: 20px;
+            padding: 24px 30px;
+            box-shadow: var(--shadow-lg);
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+
+        .about-accent-icon {
+            width: 50px;
+            height: 50px;
+            background: linear-gradient(135deg, var(--medium-blue), var(--light-blue));
+            border-radius: 14px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .about-accent-icon svg {
+            width: 24px;
+            height: 24px;
+            fill: var(--white);
+        }
+
+        .about-accent-text h4 {
+            font-size: 16px;
+            font-weight: 700;
+            color: var(--deep-blue);
+        }
+
+        .about-accent-text p {
+            font-size: 13px;
+            color: var(--gray-500);
+        }
+
+        .about-content h3 {
+            font-family: 'Poppins', sans-serif;
+            font-size: 36px;
+            font-weight: 700;
+            color: var(--deep-blue);
+            margin-bottom: 24px;
+            line-height: 1.3;
+        }
+
+        .about-content p {
+            font-size: 16px;
+            color: var(--gray-600);
+            line-height: 1.8;
+            margin-bottom: 20px;
+        }
+
+        .about-highlights {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 16px;
+            margin-top: 30px;
+        }
+
+        .about-highlight-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 14px 18px;
+            background: var(--ice-blue);
+            border-radius: 12px;
+            transition: all 0.3s ease;
+        }
+
+        .about-highlight-item:hover {
+            background: var(--pale-blue);
+            transform: translateX(5px);
+        }
+
+        .about-highlight-item svg {
+            width: 20px;
+            height: 20px;
+            fill: var(--medium-blue);
+            flex-shrink: 0;
+        }
+
+        .about-highlight-item span {
+            font-size: 14px;
+            font-weight: 500;
+            color: var(--navy);
+        }
+
+        /* ===== FEATURES ===== */
+        .features-section {
+            padding: 120px 0;
+            background: var(--gray-100);
+            position: relative;
+            z-index: 1;
+        }
+
+        .features-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 30px;
+        }
+
+        .feature-card {
+            background: var(--white);
+            border-radius: 24px;
+            padding: 40px 30px;
+            text-align: center;
+            border: 1px solid var(--gray-200);
+            transition: all 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .feature-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+            background: var(--gradient-2);
+            transform: scaleX(0);
+            transition: transform 0.5s ease;
+            transform-origin: left;
+        }
+
+        .feature-card:hover::before {
+            transform: scaleX(1);
+        }
+
+        .feature-card:hover {
+            transform: translateY(-10px);
+            box-shadow: var(--shadow-xl);
+            border-color: transparent;
+        }
+
+        .feature-icon {
+            width: 80px;
+            height: 80px;
+            margin: 0 auto 24px;
+            background: linear-gradient(135deg, var(--ice-blue), var(--pale-blue));
+            border-radius: 22px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.5s ease;
+        }
+
+        .feature-card:hover .feature-icon {
+            background: var(--gradient-2);
+            transform: scale(1.05) rotate(5deg);
+        }
+
+        .feature-icon svg {
+            width: 36px;
+            height: 36px;
+            fill: var(--medium-blue);
+            transition: fill 0.5s ease;
+        }
+
+        .feature-card:hover .feature-icon svg {
+            fill: var(--white);
+        }
+
+        .feature-card h3 {
+            font-family: 'Poppins', sans-serif;
+            font-size: 20px;
+            font-weight: 600;
+            color: var(--deep-blue);
+            margin-bottom: 14px;
+        }
+
+        .feature-card p {
+            font-size: 14px;
+            color: var(--gray-600);
+            line-height: 1.7;
+        }
+
+        /* ===== HOW IT WORKS ===== */
+        .howitworks-section {
+            padding: 120px 0;
+            background: var(--deep-blue);
+            position: relative;
+            overflow: hidden;
+            z-index: 1;
+        }
+
+        .howitworks-section::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background-image: radial-gradient(rgba(255,255,255,0.02) 1px, transparent 1px);
+            background-size: 30px 30px;
+        }
+
+        .howitworks-section .section-title {
+            color: var(--white);
+        }
+
+        .howitworks-section .section-subtitle {
+            color: rgba(255, 255, 255, 0.6);
+        }
+
+        .steps-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 20px;
+            position: relative;
+            z-index: 2;
+        }
+
+        .step-card {
+            text-align: center;
+            position: relative;
+            z-index: 2;
+            padding: 20px;
+        }
+
+        .step-number {
+            width: 80px;
+            height: 80px;
+            margin: 0 auto 30px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.05);
+            border: 2px solid rgba(93, 173, 226, 0.3);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.4s ease;
+        }
+
+        .step-card:hover .step-number {
+            background: var(--gradient-2);
+            border-color: var(--light-blue);
+            transform: scale(1.1);
+            box-shadow: 0 0 40px rgba(93, 173, 226, 0.3);
+        }
+
+        .step-number span {
+            font-family: 'Poppins', sans-serif;
+            font-size: 28px;
+            font-weight: 700;
+            color: var(--light-blue);
+            transition: color 0.4s ease;
+        }
+
+        .step-card:hover .step-number span {
+            color: var(--white);
+        }
+
+        .step-icon {
+            margin-bottom: 20px;
+        }
+
+        .step-icon svg {
+            width: 40px;
+            height: 40px;
+            fill: var(--sky-blue);
+            opacity: 0.8;
+        }
+
+        .step-card h3 {
+            font-family: 'Poppins', sans-serif;
+            font-size: 18px;
+            font-weight: 600;
+            color: var(--white);
+            margin-bottom: 12px;
+        }
+
+        .step-card p {
+            font-size: 14px;
+            color: rgba(255, 255, 255, 0.5);
+            line-height: 1.6;
+        }
+
+        .step-arrow {
+            position: absolute;
+            right: -25px;
+            top: 55px;
+            width: 30px;
+            height: 30px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .step-arrow svg {
+            width: 24px;
+            height: 24px;
+            fill: rgba(93, 173, 226, 0.4);
+        }
+
+        .step-card:last-child .step-arrow {
+            display: none;
+        }
+
+        /* ===== HEALTH FACTORS ===== */
+        .factors-section {
+            padding: 120px 0;
+            background: var(--white);
+            position: relative;
+            z-index: 1;
+        }
+
+        .factors-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 24px;
+        }
+
+        .factor-card {
+            background: var(--white);
+            border: 1px solid var(--gray-200);
+            border-radius: 20px;
+            padding: 32px;
+            display: flex;
+            align-items: flex-start;
+            gap: 20px;
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .factor-card::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            height: 3px;
+            background: var(--gradient-2);
+            transform: scaleX(0);
+            transition: transform 0.4s ease;
+        }
+
+        .factor-card:hover::after {
+            transform: scaleX(1);
+        }
+
+        .factor-card:hover {
+            transform: translateY(-6px);
+            box-shadow: var(--shadow-lg);
+            border-color: var(--pale-blue);
+        }
+
+        .factor-icon {
+            width: 56px;
+            height: 56px;
+            background: linear-gradient(135deg, var(--ice-blue), var(--pale-blue));
+            border-radius: 16px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            transition: all 0.4s ease;
+        }
+
+        .factor-card:hover .factor-icon {
+            background: var(--gradient-2);
+        }
+
+        .factor-icon svg {
+            width: 26px;
+            height: 26px;
+            fill: var(--medium-blue);
+            transition: fill 0.4s ease;
+        }
+
+        .factor-card:hover .factor-icon svg {
+            fill: var(--white);
+        }
+
+        .factor-info h3 {
+            font-family: 'Poppins', sans-serif;
+            font-size: 18px;
+            font-weight: 600;
+            color: var(--deep-blue);
+            margin-bottom: 8px;
+        }
+
+        .factor-info p {
+            font-size: 14px;
+            color: var(--gray-600);
+            line-height: 1.6;
+        }
+
+        .factors-note {
+            text-align: center;
+            margin-top: 50px;
+            padding: 24px 40px;
+            background: var(--ice-blue);
+            border-radius: 16px;
+            border: 1px solid var(--pale-blue);
+        }
+
+        .factors-note p {
+            font-size: 15px;
+            color: var(--primary-blue);
+            font-weight: 500;
+        }
+
+        .factors-note svg {
+            width: 20px;
+            height: 20px;
+            fill: var(--medium-blue);
+            vertical-align: middle;
+            margin-right: 8px;
+        }
+
+        /* ===== CTA ===== */
+        .cta-section {
+            padding: 100px 0;
+            background: var(--gradient-2);
+            position: relative;
+            overflow: hidden;
+            z-index: 1;
+        }
+
+        .cta-section::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background-image: radial-gradient(rgba(255,255,255,0.08) 1px, transparent 1px);
+            background-size: 35px 35px;
+        }
+
+        .cta-bg-circle {
+            position: absolute;
+            border-radius: 50%;
+            border: 1px solid rgba(255, 255, 255, 0.08);
+        }
+
+        .cta-bg-circle-1 {
+            width: 400px;
+            height: 400px;
+            top: -150px;
+            left: -100px;
+        }
+
+        .cta-bg-circle-2 {
+            width: 300px;
+            height: 300px;
+            bottom: -100px;
+            right: -50px;
+        }
+
+        .cta-content {
+            text-align: center;
+            position: relative;
+            z-index: 2;
+        }
+
+        .cta-content h2 {
+            font-family: 'Poppins', sans-serif;
+            font-size: 44px;
+            font-weight: 800;
+            color: var(--white);
+            margin-bottom: 20px;
+            letter-spacing: -0.5px;
+        }
+
+        .cta-content p {
+            font-size: 18px;
+            color: rgba(255, 255, 255, 0.8);
+            margin-bottom: 40px;
+            max-width: 550px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+
+        .btn-cta {
+            display: inline-flex;
+            align-items: center;
+            gap: 12px;
+            padding: 18px 48px;
+            background: var(--white);
+            color: var(--primary-blue);
+            text-decoration: none;
+            border-radius: 16px;
+            font-size: 17px;
+            font-weight: 700;
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.2);
+        }
+
+        .btn-cta:hover {
+            transform: translateY(-4px) scale(1.02);
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+        }
+
+        .btn-cta svg {
+            width: 22px;
+            height: 22px;
+            fill: var(--primary-blue);
+            transition: transform 0.3s ease;
+        }
+
+        .btn-cta:hover svg {
+            transform: translateX(4px);
+        }
+
+        /* ===== FOOTER ===== */
+        .footer {
+            background: var(--deep-blue);
+            padding: 80px 0 30px;
+            position: relative;
+            z-index: 1;
+        }
+
+        .footer-grid {
+            display: grid;
+            grid-template-columns: 2fr 1fr 1fr;
+            gap: 50px;
+            margin-bottom: 60px;
+        }
+
+        .footer-brand .nav-logo {
+            margin-bottom: 20px;
+        }
+
+        .footer-brand p {
+            font-size: 14px;
+            color: rgba(255, 255, 255, 0.5);
+            line-height: 1.7;
+            margin-bottom: 24px;
+            max-width: 320px;
+        }
+
+        .footer-col h4 {
+            font-family: 'Poppins', sans-serif;
+            font-size: 16px;
+            font-weight: 600;
+            color: var(--white);
+            margin-bottom: 24px;
+        }
+
+        .footer-col ul {
+            list-style: none;
+        }
+
+        .footer-col ul li {
+            margin-bottom: 12px;
+        }
+
+        .footer-col ul li a {
+            text-decoration: none;
+            color: rgba(255, 255, 255, 0.5);
+            font-size: 14px;
+            transition: all 0.3s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .footer-col ul li a:hover {
+            color: var(--light-blue);
+            transform: translateX(5px);
+        }
+
+        .footer-bottom {
+            border-top: 1px solid rgba(255, 255, 255, 0.06);
+            padding-top: 30px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .footer-bottom p {
+            font-size: 13px;
+            color: rgba(255, 255, 255, 0.4);
+        }
+
+        .footer-bottom-links {
+            display: flex;
+            gap: 24px;
+        }
+
+        .footer-bottom-links a {
+            font-size: 13px;
+            color: rgba(255, 255, 255, 0.4);
+            text-decoration: none;
+            transition: color 0.3s ease;
+        }
+
+        .footer-bottom-links a:hover {
+            color: var(--light-blue);
+        }
+
+        /* ===== SCROLL REVEAL ===== */
+        .reveal {
+            opacity: 0;
+            transform: translateY(40px);
+            transition: all 0.8s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .reveal.active {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .reveal-delay-1 { transition-delay: 0.1s; }
+        .reveal-delay-2 { transition-delay: 0.2s; }
+        .reveal-delay-3 { transition-delay: 0.3s; }
+        .reveal-delay-4 { transition-delay: 0.4s; }
+
+        /* ===== BACK TO TOP ===== */
+        .back-to-top {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            width: 50px;
+            height: 50px;
+            border-radius: 14px;
+            background: var(--gradient-2);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            opacity: 0;
+            visibility: hidden;
+            transform: translateY(20px);
+            transition: all 0.4s ease;
+            z-index: 999;
+            border: none;
+            box-shadow: 0 8px 25px rgba(36, 113, 163, 0.4);
+        }
+
+        .back-to-top.visible {
+            opacity: 1;
+            visibility: visible;
+            transform: translateY(0);
+        }
+
+        .back-to-top:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 12px 35px rgba(36, 113, 163, 0.6);
+        }
+
+        .back-to-top svg {
+            width: 22px;
+            height: 22px;
+            fill: var(--white);
+        }
+
+        /* ===== MOBILE NAV ===== */
+        .mobile-nav {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(10, 22, 40, 0.98);
+            backdrop-filter: blur(20px);
+            z-index: 2000;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 20px;
+            opacity: 0;
+            visibility: hidden;
+            transition: all 0.4s ease;
+        }
+
+        .mobile-nav.open {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        .mobile-nav a {
+            color: var(--white);
+            text-decoration: none;
+            font-size: 22px;
+            font-weight: 500;
+            padding: 12px 24px;
+            transition: all 0.3s ease;
+        }
+
+        .mobile-nav a:hover {
+            color: var(--light-blue);
+        }
+
+        .mobile-nav-close {
+            position: absolute;
+            top: 20px;
+            right: 30px;
+            background: none;
+            border: none;
+            cursor: pointer;
+            padding: 10px;
+        }
+
+        .mobile-nav-close svg {
+            width: 28px;
+            height: 28px;
+            fill: var(--white);
+        }
+
+        /* ===== RESPONSIVE ===== */
+        @media (max-width: 1100px) {
+            .hero-container {
+                grid-template-columns: 1fr;
+                text-align: center;
+            }
+            .hero-content { order: 1; }
+            .hero-visual { order: 0; }
+            .hero-subtitle { margin-left: auto; margin-right: auto; }
+            .hero-buttons { justify-content: center; }
+            .hero-stats { justify-content: center; }
+            .hero-lung-wrapper { width: 320px; height: 320px; }
+            .lung-glow-circle { width: 280px; height: 280px; }
+            .lung-emoji { font-size: 120px; }
+            .features-grid { grid-template-columns: repeat(2, 1fr); }
+            .steps-grid { grid-template-columns: repeat(2, 1fr); gap: 30px; }
+            .step-arrow { display: none !important; }
+            .about-grid { grid-template-columns: 1fr; gap: 40px; }
+            .footer-grid { grid-template-columns: 1fr 1fr; }
+        }
+
+        @media (max-width: 768px) {
+            .nav-menu { display: none; }
+            .mobile-toggle { display: flex; }
+            .nav-actions { display: none; }
+            .hero-title { font-size: 36px; }
+            .section-title { font-size: 32px; }
+            .features-grid { grid-template-columns: 1fr; }
+            .steps-grid { grid-template-columns: 1fr; }
+            .factors-grid { grid-template-columns: 1fr; }
+            .about-highlights { grid-template-columns: 1fr; }
+            .footer-grid { grid-template-columns: 1fr; }
+            .footer-bottom { flex-direction: column; gap: 16px; text-align: center; }
+            .cta-content h2 { font-size: 32px; }
+            .hero-lung-wrapper { width: 260px; height: 260px; }
+            .lung-glow-circle { width: 220px; height: 220px; }
+            .lung-emoji { font-size: 100px; }
+            .floating-badge { display: none; }
+        }
+    </style>
+</head>
+<body>
+
+    <canvas id="particles-canvas"></canvas>
+
+    <!-- NAVBAR -->
+    <nav class="navbar" id="navbar">
+        <div class="nav-container">
+            <a href="#" class="nav-logo">
+                <div class="nav-logo-icon">🫁</div>
+                <span class="nav-logo-text">Lung Cancer <span>Detection</span></span>
+            </a>
+            <ul class="nav-menu">
+                <li><a href="#home">Home</a></li>
+                <li><a href="#features">Features</a></li>
+                <li><a href="#howitworks">How It Works</a></li>
+                <li><a href="#about">About</a></li>
+            </ul>
+            <div class="nav-actions">
+                <a href="login.html" class="btn-nav-login">Login</a>
+                <a href="register.html" class="btn-nav-register">Register</a>
+            </div>
+            <button class="mobile-toggle" id="mobileToggle" aria-label="Menu">
+                <span></span><span></span><span></span>
+            </button>
+        </div>
+    </nav>
+
+    <!-- MOBILE NAV -->
+    <div class="mobile-nav" id="mobileNav">
+        <button class="mobile-nav-close" id="mobileClose">
+            <svg viewBox="0 0 24 24"><path d="M19 6.41L17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+        </button>
+        <a href="#home" onclick="closeMobileNav()">Home</a>
+        <a href="#features" onclick="closeMobileNav()">Features</a>
+        <a href="#howitworks" onclick="closeMobileNav()">How It Works</a>
+        <a href="#about" onclick="closeMobileNav()">About</a>
+        <a href="login.html" onclick="closeMobileNav()">Login</a>
+        <a href="register.html" onclick="closeMobileNav()">Register</a>
+    </div>
+
+    <!-- HERO -->
+    <section class="hero" id="home">
+        <div class="hero-bg-shapes">
+            <div class="hero-circle hero-circle-1"></div>
+            <div class="hero-circle hero-circle-2"></div>
+            <div class="hero-circle hero-circle-3"></div>
+            <div class="hero-grid-pattern"></div>
+            <div class="hero-glow"></div>
+        </div>
+        <div class="hero-container">
+            <div class="hero-content">
+                <div class="hero-badge">
+                    <span class="hero-badge-dot"></span>
+                    Health Risk Detection Platform
+                </div>
+                <h1 class="hero-title">
+                    Lung Cancer<br><span class="highlight">Detection</span><br>System
+                </h1>
+                <p class="hero-subtitle">
+                    Evaluate potential lung cancer risk based on symptoms and lifestyle factors. Take a proactive step toward understanding your health.
+                </p>
+                <div class="hero-buttons">
+                    <a href="login.html" class="btn-primary">
+                        <svg viewBox="0 0 24 24"><path d="M12 4l-1.41 1.41L16.17 11H4v2h12.17l-5.58 5.59L12 20l8-8z"/></svg>
+                        Start Test
+                    </a>
+                    <a href="register.html" class="btn-secondary">
+                        <svg viewBox="0 0 24 24"><path d="M15 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm-9-2V7H4v3H1v2h3v3h2v-3h3v-2H6zm9 4c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/></svg>
+                        Create Account
+                    </a>
+                </div>
+                <div class="hero-stats">
+                    <div class="hero-stat">
+                        <h3>15+</h3>
+                        <p>Health Factors</p>
+                    </div>
+                    <div class="hero-stat">
+                        <h3>Fast</h3>
+                        <p>Instant Results</p>
+                    </div>
+                    <div class="hero-stat">
+                        <h3>Secure</h3>
+                        <p>Data Protected</p>
+                    </div>
+                </div>
+            </div>
+            <div class="hero-visual">
+                <div class="hero-lung-wrapper">
+                    <div class="lung-outer-ring"></div>
+                    <div class="lung-outer-ring-2"></div>
+                    <div class="lung-glow-circle">
+                        <span class="lung-emoji">🫁</span>
+                    </div>
+                    <div class="floating-badge floating-badge-1">
+                        <svg viewBox="0 0 24 24"><path d="M12 1L3 5v6c0 5.55 3.84 10.74 9 12 5.16-1.26 9-6.45 9-12V5l-9-4zm-2 16l-4-4 1.41-1.41L10 14.17l6.59-6.59L18 9l-8 8z"/></svg>
+                        <span class="floating-badge-text">Secure Profiles</span>
+                    </div>
+                    <div class="floating-badge floating-badge-2">
+                        <svg viewBox="0 0 24 24"><path d="M11.99 2C6.47 2 2 6.48 2 12s4.47 10 9.99 10C17.52 22 22 17.52 22 12S17.52 2 11.99 2zM12 20c-4.42 0-8-3.58-8-8s3.58-8 8-8 8 3.58 8 8-3.58 8-8 8zm.5-13H11v6l5.25 3.15.75-1.23-4.5-2.67z"/></svg>
+                        <span class="floating-badge-text">Quick Analysis</span>
+                    </div>
+                    <div class="floating-badge floating-badge-3">
+                        <svg viewBox="0 0 24 24"><path d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zM9 17H7v-7h2v7zm4 0h-2V7h2v10zm4 0h-2v-4h2v4z"/></svg>
+                        <span class="floating-badge-text">Instant Results</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ABOUT -->
+    <section class="about-section" id="about">
+        <div class="section-container">
+            <div class="about-grid">
+                <div class="about-image reveal">
+                    <div class="about-img-box">
+                        <span class="about-lung-emoji">🫁</span>
+                    </div>
+                    <div class="about-accent-box">
+                        <div class="about-accent-icon">
+                            <svg viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 15l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z"/></svg>
+                        </div>
+                        <div class="about-accent-text">
+                            <h4>Health Awareness</h4>
+                            <p>Promoting early detection</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="about-content reveal reveal-delay-2">
+                    <div class="section-tag">
+                        <span class="section-tag-line"></span>
+                        About
+                        <span class="section-tag-line"></span>
+                    </div>
+                    <h3>About the System</h3>
+                    <p>
+                        This web-based system allows users to evaluate their potential lung cancer risk using a questionnaire based on lifestyle habits and common symptoms.
+                    </p>
+                    <p>
+                        The goal is to help users become more aware of possible health risks and encourage early medical consultation. By answering a series of carefully selected health-related questions, users receive a risk percentage that can guide them toward taking proactive health measures.
+                    </p>
+                    <div class="about-highlights">
+                        <div class="about-highlight-item">
+                            <svg viewBox="0 0 24 24"><path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/></svg>
+                            <span>Evidence-Based Questions</span>
+                        </div>
+                        <div class="about-highlight-item">
+                            <svg viewBox="0 0 24 24"><path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/></svg>
+                            <span>User-Friendly Interface</span>
+                        </div>
+                        <div class="about-highlight-item">
+                            <svg viewBox="0 0 24 24"><path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/></svg>
+                            <span>Instant Risk Score</span>
+                        </div>
+                        <div class="about-highlight-item">
+                            <svg viewBox="0 0 24 24"><path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/></svg>
+                            <span>Privacy Focused</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- FEATURES -->
+    <section class="features-section" id="features">
+        <div class="section-container">
+            <div class="section-header reveal">
+                <div class="section-tag">
+                    <span class="section-tag-line"></span>
+                    Features
+                    <span class="section-tag-line"></span>
+                </div>
+                <h2 class="section-title">What We Offer</h2>
+                <p class="section-subtitle">Our system provides a comprehensive yet simple approach to lung cancer risk evaluation with these key features.</p>
+            </div>
+            <div class="features-grid">
+                <div class="feature-card reveal reveal-delay-1">
+                    <div class="feature-icon">
+                        <svg viewBox="0 0 24 24"><path d="M13 2.05v2.02c3.95.49 7 3.85 7 7.93 0 1.45-.39 2.81-1.07 3.97l1.58 1.09c.96-1.54 1.49-3.3 1.49-5.06 0-5.18-3.95-9.45-9-9.95zM12 19c-3.87 0-7-3.13-7-7 0-3.53 2.61-6.43 6-6.92V3.03c-4.93.52-8.76 4.74-8.76 9.86C2.24 18.3 6.59 22.24 12 22c2.09-.09 4.05-.85 5.63-2.05l-1.58-1.09C14.82 19.6 13.46 20 12 20V19z"/></svg>
+                    </div>
+                    <h3>Quick Risk Evaluation</h3>
+                    <p>Get your lung cancer risk evaluation completed in just a few minutes with our streamlined questionnaire process.</p>
+                </div>
+                <div class="feature-card reveal reveal-delay-2">
+                    <div class="feature-icon">
+                        <svg viewBox="0 0 24 24"><path d="M18 8h-1V6c0-2.76-2.24-5-5-5S7 3.24 7 6v2H6c-1.1 0-2 .9-2 2v10c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V10c0-1.1-.9-2-2-2zM9 6c0-1.66 1.34-3 3-3s3 1.34 3 3v2H9V6zm9 14H6V10h12v10zm-6-3c1.1 0 2-.9 2-2s-.9-2-2-2-2 .9-2 2 .9 2 2 2z"/></svg>
+                    </div>
+                    <h3>Secure User Accounts</h3>
+                    <p>Your personal data and results are protected with secure authentication and encrypted storage.</p>
+                </div>
+                <div class="feature-card reveal reveal-delay-3">
+                    <div class="feature-icon">
+                        <svg viewBox="0 0 24 24"><path d="M11.99 2C6.47 2 2 6.48 2 12s4.47 10 9.99 10C17.52 22 22 17.52 22 12S17.52 2 11.99 2zM12 20c-4.42 0-8-3.58-8-8s3.58-8 8-8 8 3.58 8 8-3.58 8-8 8zm.5-13H11v6l5.25 3.15.75-1.23-4.5-2.67z"/></svg>
+                    </div>
+                    <h3>Instant Results</h3>
+                    <p>Receive your risk percentage immediately after completing the test — no waiting period required.</p>
+                </div>
+                <div class="feature-card reveal reveal-delay-4">
+                    <div class="feature-icon">
+                        <svg viewBox="0 0 24 24"><path d="M14 2H6c-1.1 0-1.99.9-1.99 2L4 20c0 1.1.89 2 1.99 2H18c1.1 0 2-.9 2-2V8l-6-6zm2 16H8v-2h8v2zm0-4H8v-2h8v2zm-3-5V3.5L18.5 9H13z"/></svg>
+                    </div>
+                    <h3>Simple Questionnaire</h3>
+                    <p>Answer straightforward health and lifestyle questions designed to be easy to understand for everyone.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- HOW IT WORKS -->
+    <section class="howitworks-section" id="howitworks">
+        <div class="section-container">
+            <div class="section-header reveal">
+                <div class="section-tag" style="color: var(--sky-blue);">
+                    <span class="section-tag-line" style="background: var(--sky-blue);"></span>
+                    Process
+                    <span class="section-tag-line" style="background: var(--sky-blue);"></span>
+                </div>
+                <h2 class="section-title">How It Works</h2>
+                <p class="section-subtitle">Follow these four simple steps to complete your lung cancer risk detection test.</p>
+            </div>
+            <div class="steps-grid">
+                <div class="step-card reveal reveal-delay-1">
+                    <div class="step-number"><span>1</span></div>
+                    <div class="step-icon">
+                        <svg viewBox="0 0 24 24"><path d="M15 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm-9-2V7H4v3H1v2h3v3h2v-3h3v-2H6zm9 4c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/></svg>
+                    </div>
+                    <h3>Create an Account</h3>
+                    <p>Register with your basic information to create your secure personal account.</p>
+                    <div class="step-arrow">
+                        <svg viewBox="0 0 24 24"><path d="M8.59 16.59L13.17 12 8.59 7.41 10 6l6 6-6 6z"/></svg>
+                    </div>
+                </div>
+                <div class="step-card reveal reveal-delay-2">
+                    <div class="step-number"><span>2</span></div>
+                    <div class="step-icon">
+                        <svg viewBox="0 0 24 24"><path d="M11 7L9.6 8.4l2.6 2.6H2v2h10.2l-2.6 2.6L11 17l5-5-5-5zm9 12h-8v2h8c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2h-8v2h8v14z"/></svg>
+                    </div>
+                    <h3>Login to Dashboard</h3>
+                    <p>Access your personal dashboard by logging in with your credentials.</p>
+                    <div class="step-arrow">
+                        <svg viewBox="0 0 24 24"><path d="M8.59 16.59L13.17 12 8.59 7.41 10 6l6 6-6 6z"/></svg>
+                    </div>
+                </div>
+                <div class="step-card reveal reveal-delay-3">
+                    <div class="step-number"><span>3</span></div>
+                    <div class="step-icon">
+                        <svg viewBox="0 0 24 24"><path d="M14 2H6c-1.1 0-1.99.9-1.99 2L4 20c0 1.1.89 2 1.99 2H18c1.1 0 2-.9 2-2V8l-6-6zm2 16H8v-2h8v2zm0-4H8v-2h8v2zm-3-5V3.5L18.5 9H13z"/></svg>
+                    </div>
+                    <h3>Answer Health Questions</h3>
+                    <p>Complete the health questionnaire covering lifestyle habits and symptoms.</p>
+                    <div class="step-arrow">
+                        <svg viewBox="0 0 24 24"><path d="M8.59 16.59L13.17 12 8.59 7.41 10 6l6 6-6 6z"/></svg>
+                    </div>
+                </div>
+                <div class="step-card reveal reveal-delay-4">
+                    <div class="step-number"><span>4</span></div>
+                    <div class="step-icon">
+                        <svg viewBox="0 0 24 24"><path d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zM9 17H7v-7h2v7zm4 0h-2V7h2v10zm4 0h-2v-4h2v4z"/></svg>
+                    </div>
+                    <h3>View Risk Percentage</h3>
+                    <p>Instantly receive your calculated risk percentage result and recommendations.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- HEALTH FACTORS -->
+    <section class="factors-section" id="factors">
+        <div class="section-container">
+            <div class="section-header reveal">
+                <div class="section-tag">
+                    <span class="section-tag-line"></span>
+                    Risk Indicators
+                    <span class="section-tag-line"></span>
+                </div>
+                <h2 class="section-title">Common Risk Indicators</h2>
+                <p class="section-subtitle">These are some of the key health and lifestyle indicators evaluated in our questionnaire.</p>
+            </div>
+            <div class="factors-grid">
+                <div class="factor-card reveal reveal-delay-1">
+                    <div class="factor-icon">
+                        <svg viewBox="0 0 24 24"><path d="M2 16h15v3H2zm18.5 0H22v3h-1.5zM18 16h1.5v3H18zm.85-8.27c.62-.61 1-1.45 1-2.38C19.85 3.5 18.35 2 16.5 2v1.5c1.02 0 1.85.83 1.85 1.85S17.52 7.2 16.5 7.2v1.5c2.24 0 4 1.83 4 4.07V15H22v-2.24c0-2.22-1.28-4.14-3.15-5.03zm-2.82 2.47H14.5c-1.02 0-1.85-.83-1.85-1.85S13.48 6.5 14.5 6.5V5c-1.85 0-3.35 1.5-3.35 3.35 0 .93.38 1.77 1 2.38C10.28 11.62 9 13.54 9 15.76V18h10.5v-2.24c0-2.22-1.28-4.14-3.15-5.03h-.01l-.01.01-.3-.54z"/></svg>
+                    </div>
+                    <div class="factor-info">
+                        <h3>Smoking</h3>
+                        <p>Tobacco use is one of the leading factors associated with increased lung cancer risk.</p>
+                    </div>
+                </div>
+                <div class="factor-card reveal reveal-delay-2">
+                    <div class="factor-icon">
+                        <svg viewBox="0 0 24 24"><path d="M20 2H4c-1.1 0-2 .9-2 2v18l4-4h14c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2zm0 14H5.17L4 17.17V4h16v12zM11 12h2v2h-2zm0-6h2v4h-2z"/></svg>
+                    </div>
+                    <div class="factor-info">
+                        <h3>Persistent Cough</h3>
+                        <p>A cough that doesn't go away or worsens over time may be a warning sign requiring attention.</p>
+                    </div>
+                </div>
+                <div class="factor-card reveal reveal-delay-3">
+                    <div class="factor-icon">
+                        <svg viewBox="0 0 24 24"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>
+                    </div>
+                    <div class="factor-info">
+                        <h3>Chest Pain</h3>
+                        <p>Unexplained chest pain or discomfort can be associated with various respiratory conditions.</p>
+                    </div>
+                </div>
+                <div class="factor-card reveal reveal-delay-1">
+                    <div class="factor-icon">
+                        <svg viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 18c-4.42 0-8-3.58-8-8 0-1.85.63-3.55 1.69-4.9L16.9 18.31C15.55 19.37 13.85 20 12 20zm6.31-3.1L7.1 5.69C8.45 4.63 10.15 4 12 4c4.42 0 8 3.58 8 8 0 1.85-.63 3.55-1.69 4.9z"/></svg>
+                    </div>
+                    <div class="factor-info">
+                        <h3>Shortness of Breath</h3>
+                        <p>Difficulty breathing or feeling winded during normal activities can indicate respiratory issues.</p>
+                    </div>
+                </div>
+                <div class="factor-card reveal reveal-delay-2">
+                    <div class="factor-icon">
+                        <svg viewBox="0 0 24 24"><path d="M20 6h-4V4c0-1.1-.9-2-2-2h-4c-1.1 0-2 .9-2 2v2H4c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V8c0-1.1-.9-2-2-2zM10 4h4v2h-4V4zm10 16H4V8h16v12zm-7-2h2v-3h3v-2h-3v-3h-2v3h-3v2h3v3z"/></svg>
+                    </div>
+                    <div class="factor-info">
+                        <h3>Chronic Lung Disease</h3>
+                        <p>History of chronic respiratory conditions may contribute to elevated lung cancer risk.</p>
+                    </div>
+                </div>
+                <div class="factor-card reveal reveal-delay-3">
+                    <div class="factor-icon">
+                        <svg viewBox="0 0 24 24"><path d="M15.67 4H14V2h-4v2H8.33C7.6 4 7 4.6 7 5.33v15.34C7 21.4 7.6 22 8.33 22h7.34c.73 0 1.33-.6 1.33-1.33V5.33C17 4.6 16.4 4 15.67 4zM13 18h-2v-2h2v2zm0-4h-2V9h2v5z"/></svg>
+                    </div>
+                    <div class="factor-info">
+                        <h3>Fatigue</h3>
+                        <p>Unexplained, ongoing fatigue and weakness can sometimes be associated with serious health conditions.</p>
+                    </div>
+                </div>
+            </div>
+            <div class="factors-note reveal">
+                <p>
+                    <svg viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-6h2v6zm0-8h-2V7h2v2z"/></svg>
+                    These indicators are part of the questionnaire used to evaluate risk levels. They are not diagnostic on their own.
+                </p>
+            </div>
+        </div>
+    </section>
+
+    <!-- CTA -->
+    <section class="cta-section">
+        <div class="cta-bg-circle cta-bg-circle-1"></div>
+        <div class="cta-bg-circle cta-bg-circle-2"></div>
+        <div class="section-container">
+            <div class="cta-content reveal">
+                <h2>Check Your Risk Today</h2>
+                <p>Take a few minutes to complete the test and gain valuable insights about your lung health.</p>
+                <a href="login.html" class="btn-cta">
+                    Start Test
+                    <svg viewBox="0 0 24 24"><path d="M12 4l-1.41 1.41L16.17 11H4v2h12.17l-5.58 5.59L12 20l8-8z"/></svg>
+                </a>
+            </div>
+        </div>
+    </section>
+
+    <!-- FOOTER -->
+    <footer class="footer">
+        <div class="section-container">
+            <div class="footer-grid">
+                <div class="footer-brand">
+                    <a href="#" class="nav-logo">
+                        <div class="nav-logo-icon">🫁</div>
+                        <span class="nav-logo-text">Lung Cancer <span>Detection</span></span>
+                    </a>
+                    <p>A web-based lung cancer detection system designed to promote health awareness and encourage early medical consultation.</p>
+                </div>
+                <div class="footer-col">
+                    <h4>Quick Links</h4>
+                    <ul>
+                        <li><a href="#home">Home</a></li>
+                        <li><a href="#about">About</a></li>
+                        <li><a href="#features">Features</a></li>
+                        <li><a href="#howitworks">How It Works</a></li>
+                    </ul>
+                </div>
+                <div class="footer-col">
+                    <h4>Access</h4>
+                    <ul>
+                        <li><a href="login.html">Login</a></li>
+                        <li><a href="register.html">Register</a></li>
+                        <li><a href="#factors">Risk Factors</a></li>
+                    </ul>
+                </div>
+            </div>
+            <div class="footer-bottom">
+                <p>&copy; 2026 Lung Cancer Detection System. All rights reserved.</p>
+                <div class="footer-bottom-links">
+                    <a href="#">Privacy</a>
+                    <a href="#">Terms</a>
+                    <a href="#">Contact</a>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <!-- BACK TO TOP -->
+    <button class="back-to-top" id="backToTop" aria-label="Back to top">
+        <svg viewBox="0 0 24 24"><path d="M7.41 15.41L12 10.83l4.59 4.58L18 14l-6-6-6 6z"/></svg>
+    </button>
+
+    <script>
+        // Navbar scroll
+        const navbar = document.getElementById('navbar');
+        window.addEventListener('scroll', () => {
+            navbar.classList.toggle('scrolled', window.scrollY > 50);
+        });
+
+        // Mobile nav
+        const mobileToggle = document.getElementById('mobileToggle');
+        const mobileNav = document.getElementById('mobileNav');
+        const mobileClose = document.getElementById('mobileClose');
+
+        mobileToggle.addEventListener('click', () => mobileNav.classList.add('open'));
+        mobileClose.addEventListener('click', () => mobileNav.classList.remove('open'));
+        function closeMobileNav() { mobileNav.classList.remove('open'); }
+
+        // Back to top
+        const backToTop = document.getElementById('backToTop');
+        window.addEventListener('scroll', () => {
+            backToTop.classList.toggle('visible', window.scrollY > 500);
+        });
+        backToTop.addEventListener('click', () => {
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        });
+
+        // Scroll reveal
+        const revealElements = document.querySelectorAll('.reveal');
+        function checkReveal() {
+            const wh = window.innerHeight;
+            revealElements.forEach(el => {
+                if (el.getBoundingClientRect().top < wh - 120) {
+                    el.classList.add('active');
+                }
+            });
+        }
+        window.addEventListener('scroll', checkReveal);
+        window.addEventListener('load', checkReveal);
+
+        // Smooth scroll
+        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+            anchor.addEventListener('click', function (e) {
+                const href = this.getAttribute('href');
+                if (href === '#') return;
+                e.preventDefault();
+                const target = document.querySelector(href);
+                if (target) {
+                    window.scrollTo({
+                        top: target.offsetTop - navbar.offsetHeight,
+                        behavior: 'smooth'
+                    });
+                }
+            });
+        });
+
+        // Particles
+        const canvas = document.getElementById('particles-canvas');
+        const ctx = canvas.getContext('2d');
+        let particles = [];
+
+        function resizeCanvas() {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+        }
+        resizeCanvas();
+        window.addEventListener('resize', resizeCanvas);
+
+        class Particle {
+            constructor() { this.reset(); }
+            reset() {
+                this.x = Math.random() * canvas.width;
+                this.y = Math.random() * canvas.height;
+                this.size = Math.random() * 2 + 0.5;
+                this.speedX = (Math.random() - 0.5) * 0.4;
+                this.speedY = (Math.random() - 0.5) * 0.4;
+                this.opacity = Math.random() * 0.3 + 0.05;
+                this.fadeDir = Math.random() > 0.5 ? 1 : -1;
+            }
+            update() {
+                this.x += this.speedX;
+                this.y += this.speedY;
+                this.opacity += this.fadeDir * 0.002;
+                if (this.opacity >= 0.35) this.fadeDir = -1;
+                if (this.opacity <= 0.05) this.fadeDir = 1;
+                if (this.x < 0 || this.x > canvas.width || this.y < 0 || this.y > canvas.height) this.reset();
+            }
+            draw() {
+                ctx.beginPath();
+                ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
+                ctx.fillStyle = `rgba(93,173,226,${this.opacity})`;
+                ctx.fill();
+            }
+        }
+
+        function initParticles() {
+            particles = [];
+            const count = Math.min(60, Math.floor(window.innerWidth / 20));
+            for (let i = 0; i < count; i++) particles.push(new Particle());
+        }
+
+        function animateParticles() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            particles.forEach((p, i) => {
+                p.update();
+                p.draw();
+                for (let j = i + 1; j < particles.length; j++) {
+                    const dx = p.x - particles[j].x;
+                    const dy = p.y - particles[j].y;
+                    const dist = Math.sqrt(dx * dx + dy * dy);
+                    if (dist < 150) {
+                        ctx.beginPath();
+                        ctx.moveTo(p.x, p.y);
+                        ctx.lineTo(particles[j].x, particles[j].y);
+                        ctx.strokeStyle = `rgba(93,173,226,${0.04 * (1 - dist / 150)})`;
+                        ctx.lineWidth = 0.5;
+                        ctx.stroke();
+                    }
+                }
+            });
+            requestAnimationFrame(animateParticles);
+        }
+
+        initParticles();
+        animateParticles();
+
+        // Counter animation
+        setTimeout(() => {
+            document.querySelectorAll('.hero-stat h3').forEach(stat => {
+                const text = stat.textContent;
+                if (text.includes('+')) {
+                    const num = parseInt(text);
+                    let current = 0;
+                    const inc = num / 40;
+                    const timer = setInterval(() => {
+                        current += inc;
+                        if (current >= num) { current = num; clearInterval(timer); }
+                        stat.textContent = Math.floor(current) + '+';
+                    }, 30);
+                }
+            });
+        }, 800);
+    </script>
+</body>
+</html>
